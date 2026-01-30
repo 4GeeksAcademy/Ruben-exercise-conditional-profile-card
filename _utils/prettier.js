@@ -3,24 +3,22 @@ const fs = require("fs");
 const path = require("path");
 
 const DEFAULT_EXTENSIONS = prettier.getSupportInfo
-  ? prettier
-      .getSupportInfo()
-      .languages.map(l => l.extensions)
-      .reduce((accumulator, currentValue) => accumulator.concat(currentValue))
-  : [
-      ".css",
-      ".graphql",
-      ".js",
-      ".json",
-      ".jsx",
-      ".less",
-      ".sass",
-      ".scss",
-      ".ts",
-      ".tsx",
-      ".vue",
-      ".yaml",
-    ];
+? prettier.getSupportInfo().languages.map(l => l.extensions)
+.reduce((accumulator, currentValue) => accumulator.concat(currentValue))
+: [
+  ".css",
+  "\.graphql",
+  "\.js",
+  "\.json",
+  "\.jsx",
+  "\.less",
+  "\.sass",
+  "\.scss",
+  "\.ts",
+  "\.tsx",
+  "\.vue",
+  "\.yaml",
+];
 
 const DEFAULT_ENCODING = "utf-8";
 
@@ -51,23 +49,23 @@ module.exports = class PrettierPlugin {
     // Fail silently
     this.failSilently = options.failSilently || false;
     delete options.failSilently;
-}
+  }
 
-apply(compiler) {
+  apply(compiler) {
     compiler.hooks.emit.tapAsync('Prettier', (compilation, callback) => {
-        const promises = [];
+      const promises = [];
       compilation.fileDependencies.forEach(filepath => {
         if (this.extensions.indexOf(path.extname(filepath)) === -1) {
           return;
         }
-  
+
         if (/node_modules/.exec(filepath)) {
           return;
         }
         promises.push(new Promise((resolve, reject) => {
           fs.readFile(filepath, this.encoding, (err, source) => {
             if (err) {
-                return reject(err);
+              return reject(err);
             }
             
             try{
@@ -90,7 +88,7 @@ apply(compiler) {
           });
         }));
       });
-  
+
       Promise.all(promises).then(() => {
         callback();
       }).catch(err => {
